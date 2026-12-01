@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для детей Космос - Advento</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .product-page-wrapper { max-width: 1300px; margin: 0 auto; padding: 20px; width: 100%; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        .breadcrumbs { font-size: 0.9rem; color: #7a6b62; margin-bottom: 20px; }
+        .breadcrumbs a { color: #7a6b62; text-decoration: none; }
+        .product-title-top { font-size: 1.8rem; text-align: left; margin-top: 0; margin-bottom: 25px; color: #3d342e; font-weight: 700; }
+        .wb-grid { display: grid; grid-template-columns: 80px 1fr 400px; gap: 30px; align-items: flex-start; margin-bottom: 40px; }
+        .wb-thumbs { display: flex; flex-direction: column; gap: 10px; }
+        .wb-thumbs img { width: 100%; border-radius: 10px; cursor: pointer; border: 2px solid transparent; }
+        .wb-thumbs img.active { border-color: #e07a5f; }
+        .wb-main-img img { width: 100%; border-radius: 20px; display: block; }
+        .wb-buy-box { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 10px 30px rgba(61, 52, 46, 0.08); margin-bottom: 0; }
+        .product-rating-top { color: #ffb400; font-size: 1rem; margin-bottom: 10px; display: flex; align-items: center; }
+        .product-rating-top span { color: #7a6b62; font-size: 0.9rem; margin-left: 5px; }
+        .wb-price { font-size: 2rem; font-weight: 700; color: #e07a5f; margin-bottom: 20px; }
+        .wb-price del { font-size: 1.1rem; color: #7a6b62; font-weight: 400; margin-left: 10px; }
+        .wb-btn { display: block; width: 100%; text-align: center; padding: 15px; border-radius: 30px; font-size: 1.1rem; font-weight: 600; text-decoration: none; margin-bottom: 10px; box-sizing: border-box; transition: 0.3s; cursor: pointer; font-family: inherit; border: none; }
+        .wb-btn-solid { background-color: #e07a5f; color: white; }
+        .wb-btn-solid:hover { background-color: #c9654b; }
+        .wb-btn-outline { background-color: transparent; color: #e07a5f; border: 2px solid #e07a5f; }
+        .wb-btn-outline:hover { background-color: #e07a5f; color: white; }
+        .wb-delivery { margin-top: 25px; padding-top: 20px; border-top: 1px solid #e8e1d9; font-size: 0.9rem; color: #3d342e; line-height: 1.6; }
+        .wb-delivery p { margin: 8px 0; }
+        .info-section { border-top: 1px solid #e8e1d9; padding-top: 40px; }
+        .product-desc { color: #7a6b62; font-size: 1rem; line-height: 1.6; margin-bottom: 30px; max-width: 800px; }
+        .section-title { font-size: 1.6rem; font-weight: 700; color: #3d342e; margin: 0 0 25px 0; text-align: left; }
+        .wb-specs { width: 100%; max-width: 800px; border-collapse: collapse; margin-bottom: 25px; }
+        .wb-specs td { padding: 10px 0; border-bottom: 1px dashed #e8e1d9; font-size: 0.95rem; color: #3d342e; }
+        .wb-specs td:first-child { color: #7a6b62; width: 30%; }
+        .wb-features { padding-left: 20px; line-height: 1.8; color: #7a6b62; font-size: 0.95rem; margin-bottom: 40px; max-width: 800px; }
+        .reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; width: 100%; margin-bottom: 30px; }
+        .review-card { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 4px 15px rgba(61, 52, 46, 0.04); display: flex; flex-direction: column; gap: 10px; }
+        .review-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: #7a6b62; }
+        .review-author { font-weight: 600; color: #3d342e; }
+        .review-stars { color: #ffb400; font-size: 1.1rem; }
+        .review-text { font-size: 0.95rem; color: #3d342e; line-height: 1.5; }
+        .add-review-box { background: white; border-radius: 15px; padding: 30px; box-shadow: 0 10px 30px rgba(61, 52, 46, 0.05); margin-bottom: 40px; max-width: 700px; }
+        .add-review-box h3 { margin-top: 0; margin-bottom: 20px; font-size: 1.4rem; color: #3d342e; }
+        .add-review-box input, .add-review-box textarea, .add-review-box select { width: 100%; padding: 12px 15px; margin-bottom: 15px; border: 2px solid #e8e1d9; border-radius: 10px; font-family: inherit; font-size: 0.95rem; color: #3d342e; background-color: #faf7f2; box-sizing: border-box; outline: none; }
+        .add-review-box textarea { resize: vertical; min-height: 100px; }
+        .also-like-grid { display: flex; flex-wrap: wrap; gap: 20px; width: 100%; margin-bottom: 60px; }
+        .also-like-card { background: white; border-radius: 15px; padding: 15px; width: calc(20% - 16px); min-width: 180px; text-decoration: none; color: #3d342e; box-shadow: 0 4px 15px rgba(61, 52, 46, 0.04); transition: transform 0.3s ease; box-sizing: border-box; }
+        .also-like-card:hover { transform: translateY(-5px); }
+        .also-like-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+        .also-like-price { font-weight: 700; color: #e07a5f; font-size: 1.1rem; margin-top: 5px; }
+        
+        /* УВЕДОМЛЕНИЕ */
+        .toast-notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background-color: #3d342e; color: white; padding: 15px 30px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); font-family: 'Montserrat', sans-serif; font-size: 1rem; font-weight: 500; z-index: 9999; display: flex; align-items: center; gap: 10px; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease; opacity: 0; pointer-events: none; }
+        .toast-notification.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast-icon { background-color: #e07a5f; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; }
+
+        /* ВЫПАДАЮЩИЙ ПОИСК */
+        .search-box { position: relative; }
+        .search-dropdown { position: absolute; top: 110%; left: 0; width: 100%; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(61, 52, 46, 0.15); z-index: 2000; display: none; max-height: 400px; overflow-y: auto; padding: 10px; }
+        .search-dropdown.active { display: block; }
+        .search-item { display: flex; align-items: center; gap: 15px; padding: 10px; text-decoration: none; color: #3d342e; border-radius: 10px; transition: background-color 0.2s; }
+        .search-item:hover { background-color: #faf7f2; }
+        .search-item img { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; }
+        .search-item-info h4 { margin: 0 0 5px 0; font-size: 0.9rem; font-weight: 600; }
+        .search-item-info p { margin: 0; font-size: 0.85rem; color: #e07a5f; font-weight: bold; }
+
+        @media (max-width: 1024px) { .wb-grid { grid-template-columns: 80px 1fr; } .wb-buy-col { grid-column: 1 / -1; margin-top: 30px; } }
+        @media (max-width: 768px) { .wb-grid { grid-template-columns: 1fr; } .wb-thumbs { flex-direction: row; } .also-like-card { width: calc(50% - 10px); } }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-container">
+<a href="index.html" class="logo" title="Advento">
+    <img src="logo.png" alt="Advento">
+</a>            
+            <!-- ПОИСК С ВЫПАДАШКОЙ -->
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Поиск календаря..." autocomplete="off">
+                <button type="button" class="search-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                <div id="searchDropdown" class="search-dropdown"></div>
+            </div>
+
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="about.html">О проекте</a></li>
+                <li><a href="how.html">Как это работает</a></li>
+                <li><a href="reviews.html">Отзывы</a></li>
+                <li><a href="support.html">Поддержка</a></li>
+                <li><a href="callback.html" style="color: var(--accent-color); font-weight: bold;">Заказать звонок</a></li>
+            </ul>
+            <div class="header-icons">
+<a href="login.html" class="icon-btn" id="profileLink" title="Личный кабинет" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; height: 42px; width: 60px;">
+                    <div id="profileIconContainer" style="height: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        
+                        <!-- Контурная иконка (для гостя) -->
+                        <svg id="iconGuest" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        
+                        <!-- Закрашенная иконка (увеличенная) -->
+                        <svg id="iconUser" width="27" height="27" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display: none; margin-bottom: -2px;">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                    </div>
+                    <span id="userNameDisplay" style="position: absolute; bottom: -2px; font-size: 0.65rem; font-weight: 600; color: var(--accent-color); display: none; line-height: 1; white-space: nowrap;"></span>
+                </a>
+                <a href="cart.html" class="icon-btn" title="Корзина" style="position: relative;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    <span id="cartCount" style="position: absolute; top: -5px; right: -10px; background: var(--accent-color); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: none; align-items: center; justify-content: center; font-weight: bold;">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="product-page-wrapper">
+        <div class="breadcrumbs"><a href="index.html">Главная</a> / Космос</div>
+        <h1 class="product-title-top">Адвент-календарь «Космос» для детей</h1>
+
+        <div class="wb-grid">
+            <div class="wb-thumbs">
+                <img src="space.jpg" class="thumb active" alt="Фото 1">
+                <img src="space_one.jpg" class="thumb" alt="Фото 2">
+            </div>
+            <div class="wb-main-img"><img src="space.jpg" id="mainImage" alt="Космос"></div>
+            <div class="wb-buy-col">
+                <div class="wb-buy-box">
+                    <div class="product-rating-top">★★★★★ <span>4.9 (156 отзывов)</span></div>
+                    <div class="wb-price">2 800 ₽ <del>3 400 ₽</del></div>
+                    <button onclick="addToCart()" class="wb-btn wb-btn-solid">В корзину</button>
+                    <a href="callback.html" class="wb-btn wb-btn-outline">Заказать звонок</a>
+                    <div class="wb-delivery">
+                        <p><b>🚚 Доставка:</b> По всей России от 2 до 5 дней (СДЭК, Почта).</p>
+                        <p><b>🎁 Условия:</b> Идеальная упаковка. Если что-то придет в негодность — заменим за наш счет.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <p class="product-desc">Отправьтесь в космическое приключение! Этот календарь создан для юных исследователей. Каждый день — это новое открытие: от светящихся звезд до маленьких пазлов.</p>
+<div style="background-color: #fff4f0; border-left: 4px solid var(--accent-color); padding: 12px 15px; border-radius: 8px; margin-bottom: 25px; max-width: 800px;">
+    <p style="margin: 0; font-size: 0.95rem; color: var(--text-main); font-weight: 500;">
+        <span style="color: var(--accent-color); font-weight: 700;">ℹ️ Важно:</span> Наполнение календаря может незначительно отличаться от фото. Мы всегда сохраняем концепцию и высокое качество сюрпризов.
+    </p>
+</div>
+            <h2 class="section-title">Характеристики</h2>
+            <table class="wb-specs">
+                <tr><td>Тематика</td><td>Космос для детей</td></tr>
+                <tr><td>Количество ячеек</td><td>28 шт.</td></tr>
+                <tr><td>Наполнение</td><td>Игрушки, наклейки, пазлы</td></tr>
+                <tr><td>Материал упаковки</td><td>Плотный картон</td></tr>
+            </table>
+            <h4 style="margin-bottom: 10px; color: #3d342e;">Что внутри?</h4>
+            <ul class="wb-features">
+                <li>Светящиеся в темноте наклейки-планеты</li>
+                <li>Мини-пазлы с космическими кораблями</li>
+                <li>Маленькая фигурка космонавта</li>
+                <li>Карточки с интересными фактами о космосе</li>
+            </ul>
+
+            <h2 class="section-title">Отзывы покупателей</h2>
+            <div class="reviews-grid" id="reviewsContainer">
+                <div class="review-card">
+                    <div class="review-header"><span class="review-author">Ольга</span><span class="review-stars">★★★★★</span></div>
+                    <div class="review-text">Сын в восторге! Каждое утро бежит открывать новую коробочку. Наклейки светятся в темноте — это вообще хит.</div>
+                    <div class="review-header" style="font-size: 0.8rem; margin-top: auto;">5 дней назад</div>
+                </div>
+            </div>
+
+            <div class="add-review-box">
+                <h3>Оставить отзыв</h3>
+                <form id="reviewForm">
+                    <input type="text" id="reviewName" placeholder="Ваше имя" required>
+                    <select id="reviewRating" required>
+                        <option value="" disabled selected>Выберите оценку</option>
+                        <option value="5">★★★★★ (Отлично)</option>
+                        <option value="4">★★★★☆ (Хорошо)</option>
+                        <option value="3">★★★☆☆ (Нормально)</option>
+                        <option value="2">★★☆☆☆ (Плохо)</option>
+                        <option value="1">★☆☆☆☆ (Ужасно)</option>
+                    </select>
+                    <textarea id="reviewText" placeholder="Поделитесь вашими впечатлениями..." required></textarea>
+                    <button type="submit" class="btn">Отправить отзыв</button>
+                </form>
+            </div>
+        </div>
+
+        <h2 class="section-title">Смотрите также</h2>
+        <div class="also-like-grid">
+            <a href="product-sleep.html" class="also-like-card"><img src="sleep.jpg" alt="Сон"><div style="font-size: 0.9rem; font-weight: 500; line-height: 1.3;">Антистресс для сна</div><div class="also-like-price">2 500 ₽</div></a>
+            <a href="product-sweet.html" class="also-like-card"><img src="sweet.jpg" alt="Сладкий"><div style="font-size: 0.9rem; font-weight: 500; line-height: 1.3;">Сладкий декабрь</div><div class="also-like-price">3 200 ₽</div></a>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px; margin-bottom: 40px;">
+            <a href="index.html" class="wb-btn wb-btn-outline" style="max-width: 300px; margin: 0 auto;">← Вернуться в каталог</a>
+        </div>
+    </div>
+
+        <!-- ПОДВАЛ -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h4>✨ Advento</h4>
+                <p>Дарим эмоции, а не просто подарок. Авторские антистресс-календари для любого события.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Информация</h4>
+                <ul style="list-style: none; padding: 0; line-height: 2;">
+                    <li><a href="privacy.html" style="color: #d1c8c1; text-decoration: none;">Политика конфиденциальности</a></li>
+                    <li><a href="support.html" style="color: #d1c8c1; text-decoration: none;">Техподдержка</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Мы в соцсетях</h4>
+                <div class="social-links">
+                    <!-- Telegram -->
+                    <a href="https://t.me/" target="_blank" class="tg" title="Telegram">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.287 5.906c-.778.324-2.334.994-4.666 2.01-.378.15-.577.298-.595.442-.03.243.275.339.69.47l.175.055c.408.133.958.288 1.243.294.26.006.549-.1.868-.32 2.179-1.471 3.304-2.214 3.374-2.23.05-.012.12-.026.166.016.047.041.042.12.037.141-.03.129-1.227 1.241-1.846 1.817-.193.18-.33.307-.358.336a8.154 8.154 0 0 1-.188.186c-.38.366-.664.64.015 1.088.327.216.589.393.85.571.284.194.568.387.936.629.093.06.183.125.27.187.331.236.63.448.997.414.214-.02.435-.22.547-.82.265-1.417.786-4.486.906-5.751a1.426 1.426 0 0 0-.013-.315.337.337 0 0 0-.114-.217.526.526 0 0 0-.31-.093c-.3.005-.763.166-2.984 1.09z"/>
+                        </svg>
+                    </a>
+                    
+                    <!-- ВКонтакте -->
+                    <a href="https://vk.com/" target="_blank" class="vk" title="ВКонтакте">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                            <path d="M127.5 127.5C96 159 96 209.7 96 311L96 329C96 430.3 96 481 127.5 512.5C159 544 209.7 544 311 544L328.9 544C430.3 544 481 544 512.4 512.5C543.8 481 544 430.3 544 329L544 311.1C544 209.7 544 159 512.5 127.6C481 96.2 430.3 96 329 96L311 96C209.7 96 159 96 127.5 127.5zM171.6 232.3L222.7 232.3C224.4 317.8 262.1 354 292 361.5L292 232.3L340.2 232.3L340.2 306C369.7 302.8 400.7 269.2 411.1 232.3L459.3 232.3C455.4 251.5 447.5 269.6 436.2 285.6C424.9 301.6 410.5 315.1 393.7 325.2C412.4 334.5 428.9 347.6 442.1 363.7C455.3 379.8 465 398.6 470.4 418.7L417.4 418.7C412.5 401.2 402.6 385.6 388.8 373.7C375 361.8 358.1 354.3 340.1 352.1L340.1 418.7L334.3 418.7C232.2 418.7 174 348.7 171.5 232.2z"/>
+                        </svg>
+                    </a>
+                    
+                    <!-- WhatsApp -->
+                    <a href="https://wa.me/" target="_blank" class="wa" title="WhatsApp">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Копирайт -->
+        <div class="footer-bottom" style="text-align: center; width: 100%; margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+            <p style="margin: 0; color: #8c7f76; font-size: 0.85rem;">&copy; 2024 Advento. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast-notification"><div class="toast-icon">✓</div><span id="toastText">Товар добавлен в корзину!</span></div>
+
+    <script>
+        // ==========================================
+        // 1. УНИВЕРСАЛЬНЫЙ ВЫПАДАЮЩИЙ ПОИСК
+        // ==========================================
+        const storeProducts = [
+            { title: "Антистресс для сна", price: 2500, image: "sleep.jpg", link: "product-sleep.html" },
+            { title: "Офисный детокс", price: 2900, image: "office.jpg", link: "product-office.html" },
+            { title: "Сладкий декабрь", price: 3200, image: "sweet.jpg", link: "product-sweet.html" },
+            { title: "Бьюти-адвент", price: 4500, image: "beauty.jpg", link: "product-beauty.html" },
+            { title: "Для детей «Космос»", price: 2800, image: "space.jpg", link: "product-space.html" },
+            { title: "Уютный вечер", price: 3500, image: "cozy.jpg", link: "product-cozy.html" }
+        ];
+
+        const searchInput = document.getElementById('searchInput');
+        const searchDropdown = document.getElementById('searchDropdown');
+
+        if (searchInput && searchDropdown) {
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase().trim();
+                searchDropdown.innerHTML = '';
+
+                if (query === '') {
+                    searchDropdown.classList.remove('active');
+                    return;
+                }
+
+                const matches = storeProducts.filter(p => p.title.toLowerCase().includes(query));
+
+                if (matches.length > 0) {
+                    matches.forEach(product => {
+                        searchDropdown.innerHTML += `
+                            <a href="${product.link}" class="search-item">
+                                <img src="${product.image}" alt="${product.title}">
+                                <div class="search-item-info">
+                                    <h4>${product.title}</h4>
+                                    <p>${product.price} ₽</p>
+                                </div>
+                            </a>
+                        `;
+                    });
+                    searchDropdown.classList.add('active');
+                } else {
+                    searchDropdown.innerHTML = '<div style="padding: 10px; color: #7a6b62; font-size: 0.9rem; text-align: center;">Ничего не найдено</div>';
+                    searchDropdown.classList.add('active');
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
+                    searchDropdown.classList.remove('active');
+                }
+            });
+        }
+
+        // ==========================================
+        // 2. ГАЛЕРЕЯ И ОТЗЫВЫ
+        // ==========================================
+        var mainImage = document.getElementById('mainImage');
+        var thumbs = document.querySelectorAll('.thumb');
+        thumbs.forEach(function(thumb) {
+            thumb.addEventListener('click', function() {
+                mainImage.src = this.src;
+                thumbs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        var reviewForm = document.getElementById('reviewForm');
+        if (reviewForm) {
+            reviewForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                var name = document.getElementById('reviewName').value;
+                var rating = document.getElementById('reviewRating').value;
+                var text = document.getElementById('reviewText').value;
+                var stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+                var newReviewDiv = document.createElement('div');
+                newReviewDiv.className = 'review-card';
+                newReviewDiv.innerHTML = `<div class="review-header"><span class="review-author">${name}</span><span class="review-stars">${stars}</span></div><div class="review-text">${text}</div><div class="review-header" style="font-size: 0.8rem; margin-top: auto;">Только что</div>`;
+                document.getElementById('reviewsContainer').prepend(newReviewDiv);
+                reviewForm.reset();
+            });
+        }
+
+        // ==========================================
+        // 3. КОРЗИНА
+        // ==========================================
+        let cart = JSON.parse(localStorage.getItem('adventoCart')) || [];
+        const countEl = document.getElementById('cartCount');
+        if (countEl && cart.length > 0) { countEl.textContent = cart.length; countEl.style.display = 'flex'; }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast'); const toastText = document.getElementById('toastText');
+            if (!toast) return;
+            toastText.textContent = message; toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        function addToCart() {
+            const product = { title: "Для детей «Космос»", price: 2800, image: "space.jpg" };
+            cart.push(product); localStorage.setItem('adventoCart', JSON.stringify(cart));
+            showToast('Товар добавлен в корзину!');
+            if (countEl) { countEl.textContent = cart.length; countEl.style.display = 'flex'; }
+        }
+        // ==========================================
+        // УМНАЯ ИКОНКА ПРОФИЛЯ (ИСПРАВЛЕННАЯ)
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const profileLink = document.getElementById('profileLink');
+            const iconGuest = document.getElementById('iconGuest');
+            const iconUser = document.getElementById('iconUser');
+            const userNameDisplay = document.getElementById('userNameDisplay');
+            
+            if (profileLink) {
+                const isLoggedIn = localStorage.getItem('adventoIsLoggedIn') === 'true';
+                const userName = localStorage.getItem('adventoUserName');
+                
+                if (isLoggedIn) {
+                    profileLink.href = 'profile.html';
+                    if (iconGuest) iconGuest.style.display = 'none';
+                    if (iconUser) iconUser.style.display = 'block';
+                    if (userNameDisplay && userName) {
+                        userNameDisplay.textContent = userName;
+                        userNameDisplay.style.display = 'block';
+                    }
+                } else {
+                    profileLink.href = 'login.html';
+                    if (iconGuest) iconGuest.style.display = 'block';
+                    if (iconUser) iconUser.style.display = 'none';
+                    if (userNameDisplay) userNameDisplay.style.display = 'none';
+                }
+            }
+        });    </script>
+</body>
+</html>

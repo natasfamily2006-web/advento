@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оформление заказа - Advento</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Подключаем Яндекс.Карты с твоим ключом -->
+    <script src="https://api-maps.yandex.ru/2.1/?apikey=dd15574c-072e-4140-b0c0-437c1531f3a2&lang=ru_RU" type="text/javascript"></script>
+    <style>
+        /* Стили для страницы оформления */
+        .checkout-container { max-width: 1200px; margin: 40px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 400px; gap: 30px; align-items: start; }
+        .checkout-form-box { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(61,52,46,0.05); }
+        .checkout-form-box h2 { margin-top: 0; margin-bottom: 20px; color: var(--text-main); }
+        .checkout-form-box h3 { margin-top: 25px; margin-bottom: 15px; font-size: 1.2rem; color: var(--text-main); }
+        
+        .form-input { width: 100%; padding: 12px 15px; margin-bottom: 15px; border: 2px solid #e8e1d9; border-radius: 10px; box-sizing: border-box; font-family: inherit; font-size: 1rem; background-color: var(--bg-color); outline: none; transition: border-color 0.3s; }
+        .form-input:focus { border-color: var(--accent-color); background-color: white; }
+
+        .delivery-methods { display: flex; gap: 15px; margin-bottom: 20px; }
+        .delivery-btn { flex: 1; padding: 15px; border: 2px solid #e8e1d9; background: white; border-radius: 10px; cursor: pointer; font-family: inherit; font-weight: 600; color: var(--text-light); transition: 0.3s; font-size: 0.95rem; }
+        .delivery-btn.active { border-color: var(--accent-color); color: var(--accent-color); background: #fdf5f2; }
+        
+        #map-container { width: 100%; height: 350px; border-radius: 15px; margin-bottom: 20px; display: none; border: 2px solid #e8e1d9; overflow: hidden; }
+        #map-container.active { display: block; }
+        
+        .selected-pvz-info { margin-bottom: 20px; font-weight: 600; color: var(--accent-color); display: none; padding: 15px; background: #fdf5f2; border-radius: 10px; border-left: 4px solid var(--accent-color); }
+        .selected-pvz-info.active { display: block; }
+
+        .checkout-summary { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(61,52,46,0.05); position: sticky; top: 100px; }
+        .checkout-summary h2 { margin-top: 0; margin-bottom: 20px; color: var(--text-main); }
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px dashed #e8e1d9; padding-bottom: 10px; font-size: 0.95rem; }
+        .summary-total { font-size: 1.5rem; font-weight: 700; margin-top: 20px; display: flex; justify-content: space-between; color: var(--accent-color); }
+        
+        /* Стили для уведомления об ошибке */
+        .error-notification {
+            display: none;
+            background-color: #fdf5f2;
+            border: 2px solid var(--accent-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+            font-weight: 600;
+            font-size: 0.95rem;
+            align-items: center;
+            gap: 10px;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        @media (max-width: 900px) { .checkout-container { grid-template-columns: 1fr; } .checkout-summary { position: static; } }
+    </style>
+</head>
+<body>
+    <!-- КНОПКА НАЗАД -->
+    <div style="width: 100%; max-width: 1200px; margin: 30px auto 0; padding: 0 20px; box-sizing: border-box;">
+        <a href="cart.html" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text-light); font-weight: 500; font-size: 1rem; transition: color 0.3s;" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color='var(--text-light)'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Назад в корзину
+        </a>
+    </div>
+
+    <!-- КОНТЕНТ -->
+    <div class="checkout-container">
+        <div class="checkout-form-box">
+            <h2>Оформление заказа</h2>
+            
+            <form id="checkoutForm">
+                <h3>1. Контактные данные</h3>
+      
+                <label style="display:block; text-align:left; margin-bottom:5px; font-size:0.9rem;">Ваше имя <span class="required-star">*</span></label>
+                <input type="text" id="checkoutName" class="form-input" placeholder="Иван" required>
+                
+                <label style="display:block; text-align:left; margin-bottom:5px; font-size:0.9rem;">Телефон <span class="required-star">*</span></label>
+                <input type="tel" id="checkoutPhone" class="form-input" placeholder="+7 (___) ___-__-__" required>
+                
+                <label style="display:block; text-align:left; margin-bottom:5px; font-size:0.9rem;">Email</label>
+                <input type="email" id="checkoutEmail" class="form-input" placeholder="example@mail.com">
+
+<div id="autofillNotice" style="display: none; background-color: #fdf5f2; border-left: 4px solid var(--accent-color); padding: 12px 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <p style="margin: 0; font-size: 0.9rem; color: var(--text-main);">
+                        <strong>✨ Данные заполнены автоматически.</strong> Пожалуйста, проверьте их правильность.
+                    </p>
+                </div>
+
+                <h3>2. Способ доставки</h3>
+                <div class="delivery-methods">
+                    <button type="button" class="delivery-btn active" onclick="selectDelivery('cdek', this)">📦 СДЭК</button>
+                    <button type="button" class="delivery-btn" onclick="selectDelivery('post', this)">✉️ Почта России</button>
+                </div>
+
+                <div id="map-container"></div>
+                
+                <div id="errorNotification" class="error-notification">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    Пожалуйста, выберите пункт выдачи на карте!
+                </div>
+
+                <div id="selectedPvzInfo" class="selected-pvz-info"></div>
+
+                <h3>3. Комментарий к заказу</h3>
+                <textarea class="form-input" placeholder="Если у вас есть пожелания..." rows="3"></textarea>
+
+                <button type="submit" class="btn" style="width:100%; margin-top:10px; padding: 15px; font-size: 1.1rem;">Подтвердить заказ</button>
+            </form>
+        </div>
+
+        <div class="checkout-summary">
+            <h2>Ваш заказ</h2>
+            <div id="summaryItems"></div>
+            <div class="summary-total">
+                <span>К оплате:</span>
+                <span id="summaryTotal">0 ₽</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО УСПЕХА -->
+    <div id="successModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); max-width: 500px; width: 90%; text-align: center; position: relative;">
+            
+            <div style="width: 80px; height: 80px; background: #fdf5f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; border: 3px solid var(--accent-color);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            
+            <h2 style="color: var(--text-main); margin-top: 0; font-size: 1.8rem;">Заказ оформлен!</h2>
+            
+            <p style="color: var(--text-light); font-size: 1.1rem; line-height: 1.6; margin-bottom: 30px;">
+                Спасибо за ваш заказ.<br><br>
+                <strong style="color: var(--accent-color);">Обратите внимание: товар пока не оплачен.</strong><br>
+                Наш менеджер свяжется с вами в ближайшее время для подтверждения деталей и оплаты.
+            </p>
+            
+            <button onclick="closeModalAndRedirect()" class="btn" style="width: 100%; padding: 15px; font-size: 1.1rem;">Понятно</button>
+        </div>
+    </div>
+
+    <!-- ПОДВАЛ -->
+    <footer class="site-footer" style="margin-top: 50px;">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h4>✨ Advento</h4>
+                <p>Дарим эмоции, а не просто подарок. Авторские антистресс-календари для любого события.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Информация</h4>
+                <ul style="list-style: none; padding: 0; line-height: 2;">
+                    <li><a href="privacy.html" style="color: #d1c8c1; text-decoration: none;">Политика конфиденциальности</a></li>
+                    <li><a href="support.html" style="color: #d1c8c1; text-decoration: none;">Техподдержка</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Мы в соцсетях</h4>
+                <div class="social-links">
+                    <a href="https://t.me/" target="_blank" class="tg" title="Telegram"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.287 5.906c-.778.324-2.334.994-4.666 2.01-.378.15-.577.298-.595.442-.03.243.275.339.69.47l.175.055c.408.133.958.288 1.243.294.26.006.549-.1.868-.32 2.179-1.471 3.304-2.214 3.374-2.23.05-.012.12-.026.166.016.047.041.042.12.037.141-.03.129-1.227 1.241-1.846 1.817-.193.18-.33.307-.358.336a8.154 8.154 0 0 1-.188.186c-.38.366-.664.64.015 1.088.327.216.589.393.85.571.284.194.568.387.936.629.093.06.183.125.27.187.331.236.63.448.997.414.214-.02.435-.22.547-.82.265-1.417.786-4.486.906-5.751a1.426 1.426 0 0 0-.013-.315.337.337 0 0 0-.114-.217.526.526 0 0 0-.31-.093c-.3.005-.763.166-2.984 1.09z"/></svg></a>
+                    <a href="https://vk.com/" target="_blank" class="vk" title="ВКонтакте"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M127.5 127.5C96 159 96 209.7 96 311L96 329C96 430.3 96 481 127.5 512.5C159 544 209.7 544 311 544L328.9 544C430.3 544 481 544 512.4 512.5C543.8 481 544 430.3 544 329L544 311.1C544 209.7 544 159 512.5 127.6C481 96.2 430.3 96 329 96L311 96C209.7 96 159 96 127.5 127.5zM171.6 232.3L222.7 232.3C224.4 317.8 262.1 354 292 361.5L292 232.3L340.2 232.3L340.2 306C369.7 302.8 400.7 269.2 411.1 232.3L459.3 232.3C455.4 251.5 447.5 269.6 436.2 285.6C424.9 301.6 410.5 315.1 393.7 325.2C412.4 334.5 428.9 347.6 442.1 363.7C455.3 379.8 465 398.6 470.4 418.7L417.4 418.7C412.5 401.2 402.6 385.6 388.8 373.7C375 361.8 358.1 354.3 340.1 352.1L340.1 418.7L334.3 418.7C232.2 418.7 174 348.7 171.5 232.2z"/></svg></a>
+                    <a href="https://wa.me/" target="_blank" class="wa" title="WhatsApp"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom" style="text-align: center; width: 100%; margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+            <p style="margin: 0; color: #8c7f76; font-size: 0.85rem;">&copy; 2024 Advento. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <!-- ПОДКЛЮЧАЕМ БИБЛИОТЕКУ МАСКИ -->
+    <script src="https://unpkg.com/imask"></script>
+
+    <!-- СКРИПТЫ -->
+    <script>
+        // ==========================================
+        // 1. МАСКА ДЛЯ ТЕЛЕФОНА
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const phoneInput = document.querySelector('input[type="tel"]');
+            if (phoneInput) {
+                IMask(phoneInput, {
+                    mask: '+{7} (000) 000-00-00'
+                });
+            }
+        });
+
+        // ==========================================
+        // 2. АВТОЗАПОЛНЕНИЕ ДЛЯ АВТОРИЗОВАННЫХ
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const isLoggedIn = localStorage.getItem('adventoIsLoggedIn') === 'true';
+            
+            if (isLoggedIn) {
+                const savedName = localStorage.getItem('adventoUserName');
+                const savedPhone = localStorage.getItem('adventoUserPhone');
+                const savedEmail = localStorage.getItem('adventoUserEmail');
+
+                const nameInput = document.getElementById('checkoutName');
+                const phoneInput = document.getElementById('checkoutPhone');
+                const emailInput = document.getElementById('checkoutEmail');
+                const autofillNotice = document.getElementById('autofillNotice');
+
+                if (savedName && nameInput) nameInput.value = savedName;
+                if (savedPhone && phoneInput) phoneInput.value = savedPhone;
+                if (savedEmail && emailInput) emailInput.value = savedEmail;
+
+                if (autofillNotice) {
+                    autofillNotice.style.display = 'block';
+                }
+            }
+        });
+
+        // ==========================================
+        // 3. ЛОГИКА КОРЗИНЫ
+        // ==========================================
+        const cart = JSON.parse(localStorage.getItem('adventoCart')) || [];
+        const summaryItems = document.getElementById('summaryItems');
+        const summaryTotal = document.getElementById('summaryTotal');
+        let total = 0;
+
+        if (cart.length === 0) {
+            summaryItems.innerHTML = '<p style="color: #7a6b62;">Корзина пуста 😔</p>';
+        } else {
+            cart.forEach(item => {
+                total += item.price;
+                summaryItems.innerHTML += `<div class="summary-item"><span>${item.title}</span><span>${item.price} ₽</span></div>`;
+            });
+        }
+        summaryTotal.textContent = total + ' ₽';
+
+        // ==========================================
+        // 4. ЛОГИКА КАРТЫ
+        // ==========================================
+        let currentDelivery = 'cdek';
+        let mapInstance = null;
+
+        const pvzData = {
+            cdek: [
+                { id: 'cdek1', coords: [55.751244, 37.618423], address: 'СДЭК: ул. Тверская, д. 10' },
+                { id: 'cdek2', coords: [55.760244, 37.628423], address: 'СДЭК: ул. Арбат, д. 25' },
+                { id: 'cdek3', coords: [55.741244, 37.608423], address: 'СДЭК: ул. Ленина, д. 5' }
+            ],
+            post: [
+                { id: 'post1', coords: [55.755244, 37.615423], address: 'Почта России: ул. Пушкина, д. 1' },
+                { id: 'post2', coords: [55.770244, 37.638423], address: 'Почта России: пр-т Мира, д. 12' }
+            ]
+        };
+
+        function initMap() {
+            if (mapInstance) return; 
+            mapInstance = new ymaps.Map('map-container', {
+                center: [55.751244, 37.618423], 
+                zoom: 12,
+                controls: ['zoomControl']
+            });
+        }
+
+        function renderPlacemarks(type) {
+            mapInstance.geoObjects.removeAll(); 
+            pvzData[type].forEach(point => {
+                const placemark = new ymaps.Placemark(point.coords, {
+                    balloonContent: point.address,
+                    hintContent: point.address
+                }, {
+                    preset: 'islands#circleIcon',
+                    iconColor: type === 'cdek' ? '#00A651' : '#0055FF'
+                });
+
+                placemark.events.add('click', () => {
+                    document.getElementById('selectedPvzInfo').innerHTML = '📍 Вы выбрали: <br><b>' + point.address + '</b>';
+                    document.getElementById('selectedPvzInfo').classList.add('active');
+                    document.getElementById('errorNotification').style.display = 'none';
+                });
+                mapInstance.geoObjects.add(placemark);
+            });
+        }
+
+        window.selectDelivery = function(type, btn) {
+            currentDelivery = type;
+            document.querySelectorAll('.delivery-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const mapContainer = document.getElementById('map-container');
+            mapContainer.classList.add('active');
+            document.getElementById('selectedPvzInfo').classList.remove('active');
+            document.getElementById('selectedPvzInfo').innerHTML = '';
+            ymaps.ready(() => {
+                initMap();
+                renderPlacemarks(type);
+            });
+        };
+
+        window.onload = function() {
+            ymaps.ready(() => {
+                document.getElementById('map-container').classList.add('active');
+                initMap();
+                renderPlacemarks('cdek');
+            });
+        };
+
+        // ==========================================
+        // 5. ОБРАБОТКА ФОРМЫ И УВЕДОМЛЕНИЯ
+        // ==========================================
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const pvzInfo = document.getElementById('selectedPvzInfo');
+            const errorBox = document.getElementById('errorNotification');
+            
+            if (!pvzInfo.classList.contains('active')) {
+                errorBox.style.display = 'flex';
+                document.getElementById('map-container').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => { errorBox.style.display = 'none'; }, 5000);
+                return;
+            }
+            
+            errorBox.style.display = 'none';
+            document.getElementById('successModal').style.display = 'flex';
+            localStorage.removeItem('adventoCart');
+        });
+
+        window.closeModalAndRedirect = function() {
+            document.getElementById('successModal').style.display = 'none';
+            window.location.href = 'index.html';
+        };
+    </script>
+</body>
+</html>
